@@ -69,6 +69,26 @@ const projectData = {
             ["查看 GitHub 仓库", "https://github.com/Code-Ju-221/My-first-Demo", "fa-brands fa-github"]
         ]
     },
+    xiaozhi: {
+        kind: "AI / IOT VOICE ASSISTANT",
+        status: "持续完善",
+        date: "2026.12",
+        title: "ESP32-S3 小智语音助手",
+        summary: "参考博主虾哥的小智语音助手方案，基于 ESP32-S3 搭建的桌面 AI 语音交互终端。接入云端服务与 DeepSeek V4 大模型，第一版已完成，演示视频为设备通过外接喇叭唱歌的实拍效果。",
+        tags: ["ESP32-S3", "MAX98357A", "OLED", "DeepSeek V4", "AI / IoT"],
+        facts: [
+            ["硬件搭建", "以 ESP32-S3 为主控，搭配 MAX98357A 音频功放、外接腔体喇叭与 OLED 状态屏，在面包板上完成第一版原型搭建。"],
+            ["云端方案", "复现接入博主虾哥的云端服务器，对话模型调用 DeepSeek V4。"],
+            ["核心功能", "支持联网查询天气、日常语音问答交互以及唱歌/音频播放。"],
+            ["当前进度", "第一版已完成并跑通语音交互与播放演示，代码仓库暂未公开，后续将继续完善功能。"]
+        ],
+        demo: {
+            type: "video",
+            src: "assets/xiaozhi-demo.mp4",
+            title: "ESP32-S3 小智语音助手唱歌演示视频"
+        },
+        links: []
+    },
     foundation: {
         kind: "LEARNING ARCHIVE",
         status: "持续更新",

@@ -1964,6 +1964,10 @@ body.modal-open {
     margin-top: 24px;
 }
 
+.project-links:empty {
+    display: none;
+}
+
 .project-links a {
     height: 43px;
     display: inline-flex;
