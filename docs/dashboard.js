@@ -38,6 +38,12 @@ const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)")
 const photoFocusCount = document.getElementById("photoFocusCount");
 const photoFocusTitle = document.getElementById("photoFocusTitle");
 const photoFocusMeta = document.getElementById("photoFocusMeta");
+const timelineSection = document.getElementById("timeline");
+const timelineBoard = document.getElementById("timelineBoard");
+const timelineTrack = timelineBoard?.querySelector(".timeline-track");
+const timelineEntries = timelineBoard ? Array.from(timelineBoard.querySelectorAll(".timeline-entry")) : [];
+let timelineObserver = null;
+let timelineFrame = null;
 
 const projectData = {
     portfolio: {
@@ -261,6 +267,7 @@ function showSection(sectionId, updateHistory = true) {
 
     window.scrollTo({ top: 0, behavior: "auto" });
     updatePhotographyMotion(sectionId === "photography");
+    updateTimelineState(sectionId === "timeline");
 
     window.requestAnimationFrame(() => {
         section.focus({ preventScroll: true });
@@ -383,6 +390,88 @@ function updatePhotographyMotion(isPhotographyActive = photographySection.classL
         stopPhotographyMotion();
     }
 }
+
+function setupTimeline() {
+    if (!timelineBoard) {
+        return;
+    }
+
+    document.querySelectorAll("[data-timeline-count]").forEach((element) => {
+        if (element.dataset.timelineCount === "entries") {
+            element.textContent = String(timelineEntries.length);
+        } else if (element.dataset.timelineCount === "awards") {
+            element.textContent = String(timelineBoard.querySelectorAll(".timeline-award").length);
+        }
+    });
+
+    if (reducedMotionQuery.matches || !("IntersectionObserver" in window)) {
+        timelineEntries.forEach((entry) => entry.classList.add("is-visible"));
+        return;
+    }
+
+    timelineBoard.classList.add("is-reveal-ready");
+    timelineObserver = new IntersectionObserver((records) => {
+        const appearing = records.filter((record) => record.isIntersecting).map((record) => record.target);
+
+        appearing.forEach((entry, index) => {
+            entry.style.setProperty("--reveal-delay", `${index * 90}ms`);
+            entry.classList.add("is-visible");
+            timelineObserver.unobserve(entry);
+        });
+    }, { threshold: 0.18, rootMargin: "0px 0px -8% 0px" });
+}
+
+function updateTimelineProgress() {
+    timelineFrame = null;
+
+    if (!timelineTrack || !timelineSection.classList.contains("is-active")) {
+        return;
+    }
+
+    const anchor = window.innerHeight * 0.6;
+    const trackBounds = timelineTrack.getBoundingClientRect();
+    const atPageEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+    const progress = atPageEnd
+        ? 1
+        : Math.min(Math.max((anchor - trackBounds.top) / Math.max(trackBounds.height, 1), 0), 1);
+
+    timelineBoard.style.setProperty("--timeline-progress", progress.toFixed(4));
+
+    timelineEntries.forEach((entry) => {
+        const nodeBounds = entry.querySelector(".timeline-node").getBoundingClientRect();
+        entry.classList.toggle("is-reached", atPageEnd || nodeBounds.top + nodeBounds.height / 2 <= anchor);
+    });
+}
+
+function requestTimelineProgress() {
+    if (!timelineFrame) {
+        timelineFrame = window.requestAnimationFrame(updateTimelineProgress);
+    }
+}
+
+function updateTimelineState(isTimelineActive) {
+    if (!timelineBoard) {
+        return;
+    }
+
+    if (!isTimelineActive) {
+        timelineObserver?.disconnect();
+        return;
+    }
+
+    if (timelineObserver) {
+        timelineEntries.forEach((entry) => {
+            entry.classList.remove("is-visible");
+            entry.style.removeProperty("--reveal-delay");
+            timelineObserver.observe(entry);
+        });
+    }
+
+    requestTimelineProgress();
+}
+
+window.addEventListener("scroll", requestTimelineProgress, { passive: true });
+window.addEventListener("resize", requestTimelineProgress);
 
 photoGallery.addEventListener("pointermove", (event) => {
     if (!photographyMotionActive || reducedMotionQuery.matches || event.pointerType === "touch") {
@@ -720,6 +809,7 @@ supabase.auth.onAuthStateChange((event) => {
 });
 
 setGreeting();
+setupTimeline();
 const requestedSection = window.location.hash.slice(1) || "home";
 const initialSection = document.getElementById(requestedSection)?.classList.contains("portfolio-section")
     ? requestedSection

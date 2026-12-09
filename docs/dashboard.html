@@ -312,59 +312,139 @@
                     </div>
                 </section>
 
-                <section class="portfolio-section" id="timeline" data-section-label="经历时间线" tabindex="-1" aria-hidden="true">
+                <section class="portfolio-section timeline-section" id="timeline" data-section-label="经历时间线" tabindex="-1" aria-hidden="true">
                     <header class="section-heading">
                         <div>
                             <p class="section-index">05 / JOURNEY</p>
                             <h2>经历时间线</h2>
                         </div>
-                        <p>把学习过程和阶段性成果连接起来。</p>
+                        <p>从第一块单片机到第一个完整项目，把每一步都留成可以回看的坐标。</p>
                     </header>
 
-                    <div class="panel timeline-panel">
-                        <article class="timeline-item">
-                            <div class="timeline-marker"></div>
-                            <time datetime="2026">2026</time>
-                            <div><h3>理奥杯获奖</h3><p>参加西安理工大学理奥杯，获得软件组三等奖和论文组二等奖。</p></div>
+                    <div class="timeline-overview" aria-label="经历概览">
+                        <article class="timeline-stat">
+                            <span class="timeline-stat-icon"><i class="fa-solid fa-flag"></i></span>
+                            <div><strong>2025.09</strong><span>旅程起点</span></div>
                         </article>
-                        <article class="timeline-item">
-                            <div class="timeline-marker"></div>
-                            <time>2026.11</time>
-                            <div><h3>完成多个独立网页作品</h3><p>制作生日动画、互动网页和带有 Supabase 认证流程的个人网站。</p></div>
+                        <article class="timeline-stat">
+                            <span class="timeline-stat-icon green"><i class="fa-solid fa-route"></i></span>
+                            <div><strong data-timeline-count="entries">8</strong><span>成长节点</span></div>
                         </article>
-                        <article class="timeline-item current">
-                            <div class="timeline-marker"></div>
-                            <time>2026.09</time>
-                            <div>
-                                <h3>加入软件信息化项目组</h3>
-                                <p>加入宣传页面网站与实验室管理系统两个项目小组，开始熟悉团队协作和项目开发流程，并加入 <a href="https://github.com/XAUT-WisdomLab" target="_blank" rel="noreferrer">XAUT-WisdomLab</a> GitHub组织。</p>
-                            </div>
+                        <article class="timeline-stat">
+                            <span class="timeline-stat-icon gold"><i class="fa-solid fa-medal"></i></span>
+                            <div><strong data-timeline-count="awards">6</strong><span>竞赛奖项</span></div>
                         </article>
-                        <article class="timeline-item">
-                            <div class="timeline-marker"></div>
-                            <time>2026.08</time>
-                            <div><h3>系统学习 ESP32 与网页开发</h3><p>完成多项 ESP32 基础实验，并实现智能电子名片软硬件原型。</p></div>
+                        <article class="timeline-stat">
+                            <span class="timeline-stat-icon red"><i class="fa-solid fa-microchip"></i></span>
+                            <div><strong>AI × IoT</strong><span>当前方向</span></div>
                         </article>
-                        <article class="timeline-item">
-                            <div class="timeline-marker"></div>
-                            <time>2026.01—04</time>
-                            <div><h3>学习 STM32 并参加陕科大环湖赛</h3><p>寒假至大一下上半段学习 STM32F103C8T6，以团队成员身份参与遥控小船项目，获陕科大环湖赛三等奖。</p></div>
-                        </article>
-                        <article class="timeline-item">
-                            <div class="timeline-marker"></div>
-                            <time>2026.06</time>
-                            <div><h3>电子线路实践获三等奖</h3><p>完成包含10道题目的电子线路实践考核，并根据电路完成情况获得三等奖。</p></div>
-                        </article>
-                        <article class="timeline-item">
-                            <div class="timeline-marker"></div>
-                            <time>2025.09—12</time>
-                            <div><h3>学习51单片机与嘉立创EDA</h3><p>跟随科协学习51单片机和嘉立创EDA，并凭“声轨智笔——智能机械笔”“灵晰智能导盲腰带”获得两项理奥杯创意类优秀奖。</p></div>
-                        </article>
-                        <article class="timeline-item">
-                            <div class="timeline-marker"></div>
-                            <time>2025.09</time>
-                            <div><h3>进入西安理工大学</h3><p>就读自动化专业，开始建立自己的技术方向与项目实践体系。</p></div>
-                        </article>
+                    </div>
+
+                    <div class="timeline-board" id="timelineBoard">
+                        <div class="timeline-track" aria-hidden="true"><span class="timeline-track-fill"></span></div>
+
+                        <p class="timeline-year"><span>2026</span></p>
+                        <ol class="timeline-list" aria-label="2026 年经历">
+                            <li class="timeline-entry" data-type="award">
+                                <span class="timeline-node"><i class="fa-solid fa-trophy"></i></span>
+                                <time class="timeline-date" datetime="2026"><strong>2026</strong><small>最新</small></time>
+                                <article class="timeline-card">
+                                    <div class="timeline-card-meta"><span class="timeline-type">竞赛</span></div>
+                                    <h3>理奥杯获奖</h3>
+                                    <p>参加西安理工大学理奥杯，获得软件组三等奖和论文组二等奖。</p>
+                                    <div class="timeline-badges">
+                                        <span class="timeline-award"><i class="fa-solid fa-award"></i>软件组 · 三等奖</span>
+                                        <span class="timeline-award"><i class="fa-solid fa-award"></i>论文组 · 二等奖</span>
+                                    </div>
+                                </article>
+                            </li>
+
+                            <li class="timeline-entry" data-type="project">
+                                <span class="timeline-node"><i class="fa-solid fa-code"></i></span>
+                                <time class="timeline-date" datetime="2026-11"><strong>2026.11</strong><small>大二上</small></time>
+                                <article class="timeline-card">
+                                    <div class="timeline-card-meta"><span class="timeline-type">项目</span></div>
+                                    <h3>完成多个独立网页作品</h3>
+                                    <p>制作生日动画、互动网页和带有 Supabase 认证流程的个人网站。</p>
+                                    <div class="tag-list"><span>生日动画</span><span>互动网页</span><span>Supabase 认证</span></div>
+                                </article>
+                            </li>
+
+                            <li class="timeline-entry is-current" data-type="team">
+                                <span class="timeline-node"><i class="fa-solid fa-users"></i></span>
+                                <time class="timeline-date" datetime="2026-09"><strong>2026.09</strong><small>大二上</small></time>
+                                <article class="timeline-card">
+                                    <div class="timeline-card-meta"><span class="timeline-type">团队</span><span class="timeline-status">进行中</span></div>
+                                    <h3>加入软件信息化项目组</h3>
+                                    <p>加入宣传页面网站与实验室管理系统两个项目小组，开始熟悉团队协作和项目开发流程，并加入 <a href="https://github.com/XAUT-WisdomLab" target="_blank" rel="noreferrer">XAUT-WisdomLab</a> GitHub组织。</p>
+                                    <div class="tag-list"><span>宣传页面网站</span><span>实验室管理系统</span></div>
+                                </article>
+                            </li>
+
+                            <li class="timeline-entry" data-type="study">
+                                <span class="timeline-node"><i class="fa-solid fa-microchip"></i></span>
+                                <time class="timeline-date" datetime="2026-08"><strong>2026.08</strong><small>暑假</small></time>
+                                <article class="timeline-card">
+                                    <div class="timeline-card-meta"><span class="timeline-type">学习</span></div>
+                                    <h3>系统学习 ESP32 与网页开发</h3>
+                                    <p>完成多项 ESP32 基础实验，并实现智能电子名片软硬件原型。</p>
+                                    <div class="tag-list"><span>ESP32</span><span>PlatformIO</span><span>电子名片原型</span></div>
+                                </article>
+                            </li>
+
+                            <li class="timeline-entry" data-type="award">
+                                <span class="timeline-node"><i class="fa-solid fa-bolt"></i></span>
+                                <time class="timeline-date" datetime="2026-06"><strong>2026.06</strong><small>大一下</small></time>
+                                <article class="timeline-card">
+                                    <div class="timeline-card-meta"><span class="timeline-type">竞赛</span></div>
+                                    <h3>电子线路实践获三等奖</h3>
+                                    <p>完成包含10道题目的电子线路实践考核，并根据电路完成情况获得三等奖。</p>
+                                    <div class="timeline-badges">
+                                        <span class="timeline-award"><i class="fa-solid fa-award"></i>电子线路实践 · 三等奖</span>
+                                    </div>
+                                </article>
+                            </li>
+
+                            <li class="timeline-entry" data-type="award">
+                                <span class="timeline-node"><i class="fa-solid fa-sailboat"></i></span>
+                                <time class="timeline-date" datetime="2026-01"><strong>2026.01—04</strong><small>寒假 · 大一下</small></time>
+                                <article class="timeline-card">
+                                    <div class="timeline-card-meta"><span class="timeline-type">竞赛</span></div>
+                                    <h3>学习 STM32 并参加陕科大环湖赛</h3>
+                                    <p>寒假至大一下上半段学习 STM32F103C8T6，以团队成员身份参与遥控小船项目，获陕科大环湖赛三等奖。</p>
+                                    <div class="timeline-badges">
+                                        <span class="timeline-award"><i class="fa-solid fa-award"></i>陕科大环湖赛 · 三等奖</span>
+                                    </div>
+                                </article>
+                            </li>
+                        </ol>
+
+                        <p class="timeline-year"><span>2025</span></p>
+                        <ol class="timeline-list" aria-label="2025 年经历">
+                            <li class="timeline-entry" data-type="study">
+                                <span class="timeline-node"><i class="fa-solid fa-screwdriver-wrench"></i></span>
+                                <time class="timeline-date" datetime="2025-09"><strong>2025.09—12</strong><small>大一上</small></time>
+                                <article class="timeline-card">
+                                    <div class="timeline-card-meta"><span class="timeline-type">学习</span></div>
+                                    <h3>学习51单片机与嘉立创EDA</h3>
+                                    <p>跟随科协学习51单片机和嘉立创EDA，并凭“声轨智笔——智能机械笔”“灵晰智能导盲腰带”获得两项理奥杯创意类优秀奖。</p>
+                                    <div class="timeline-badges">
+                                        <span class="timeline-award"><i class="fa-solid fa-award"></i>声轨智笔 · 优秀奖</span>
+                                        <span class="timeline-award"><i class="fa-solid fa-award"></i>灵晰导盲腰带 · 优秀奖</span>
+                                    </div>
+                                </article>
+                            </li>
+
+                            <li class="timeline-entry" data-type="start">
+                                <span class="timeline-node"><i class="fa-solid fa-graduation-cap"></i></span>
+                                <time class="timeline-date" datetime="2025-09"><strong>2025.09</strong><small>起点</small></time>
+                                <article class="timeline-card">
+                                    <div class="timeline-card-meta"><span class="timeline-type">起点</span></div>
+                                    <h3>进入西安理工大学</h3>
+                                    <p>就读自动化专业，开始建立自己的技术方向与项目实践体系。</p>
+                                </article>
+                            </li>
+                        </ol>
                     </div>
                 </section>
 
