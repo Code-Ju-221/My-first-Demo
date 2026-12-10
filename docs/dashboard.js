@@ -44,10 +44,8 @@ const timelineTrack = timelineBoard?.querySelector(".timeline-track");
 const timelineEntries = timelineBoard ? Array.from(timelineBoard.querySelectorAll(".timeline-entry")) : [];
 const heroBanner = document.getElementById("heroBanner");
 const musicWidget = document.getElementById("musicWidget");
-const musicToggle = document.getElementById("musicToggle");
 const musicPanelTrigger = document.getElementById("musicPanelTrigger");
 const musicPopover = document.getElementById("musicPopover");
-const musicTrackLabel = document.getElementById("musicTrackLabel");
 const musicStateLabel = document.getElementById("musicStateLabel");
 const musicPopoverTitle = document.getElementById("musicPopoverTitle");
 const musicPopoverSub = document.getElementById("musicPopoverSub");
@@ -812,8 +810,8 @@ function setupHeroBanner() {
     }, { passive: true });
 
     heroBanner.addEventListener("pointerleave", () => {
-        heroBanner.style.setProperty("--banner-x", "78%");
-        heroBanner.style.setProperty("--banner-y", "26%");
+        heroBanner.style.setProperty("--banner-x", "72%");
+        heroBanner.style.setProperty("--banner-y", "30%");
     });
 }
 
@@ -822,15 +820,15 @@ function setupHeroBanner() {
 // { shortTitle: "我的歌名", title: "完整歌名", subtitle: "本地音频", src: "assets/bgm.mp3" }
 const musicTracks = [
     {
-        shortTitle: "微光 · 钢琴",
-        title: "微光 · 极简钢琴",
-        subtitle: "极简氛围钢琴 · 纯享",
+        shortTitle: "微光",
+        title: "微光",
+        subtitle: "极简氛围钢琴",
         preset: "felt-piano"
     },
     {
-        shortTitle: "晚风 · 电钢",
-        title: "晚风 · 轻雾电钢",
-        subtitle: "Lo-Fi 氛围和弦 · 纯享",
+        shortTitle: "晚风",
+        title: "晚风",
+        subtitle: "Lo-Fi 轻雾电钢",
         preset: "rhodes-pad"
     }
 ];
@@ -1103,25 +1101,25 @@ function updateMusicUI() {
 
     const track = musicTracks[activeTrackIndex];
     musicWidget.classList.toggle("is-playing", isMusicPlaying);
-    musicToggle.setAttribute("aria-pressed", String(isMusicPlaying));
-    musicToggle.setAttribute("aria-label", isMusicPlaying ? "暂停背景轻音乐" : "开启背景轻音乐");
-    musicTrackLabel.textContent = track.shortTitle;
+    musicPanelTrigger.title = isMusicPlaying ? `正在播放：${track.title}` : "背景音乐";
     musicPopoverTitle.textContent = track.title;
-    musicPopoverSub.textContent = isMusicPlaying ? `${track.subtitle} · 播放中` : track.subtitle;
+    musicPopoverSub.textContent = `${track.subtitle} · ${activeTrackIndex + 1} / ${musicTracks.length}`;
 
     if (pausedByVideo) {
-        musicStateLabel.textContent = "视频播放 · 已避让";
-        musicHint.textContent = "演示视频播放中，已自动暂停背景音";
+        musicStateLabel.textContent = "已避让";
+        musicHint.textContent = "演示视频播放中，背景音乐已暂停";
         musicHint.classList.add("is-video-paused");
     } else if (isMusicPlaying) {
-        musicStateLabel.textContent = "正在轻声播放";
-        musicHint.textContent = "播放项目演示视频时会自动静音避让";
+        musicStateLabel.textContent = "播放中";
+        musicHint.textContent = "播放演示视频时会自动暂停";
         musicHint.classList.remove("is-video-paused");
     } else {
-        musicStateLabel.textContent = "轻音乐 · 已静音";
-        musicHint.textContent = "默认静音，点击唱片按钮可随时开启";
+        musicStateLabel.textContent = "未播放";
+        musicHint.textContent = "默认静音，播放演示视频时自动暂停";
         musicHint.classList.remove("is-video-paused");
     }
+
+    musicPlayBtn.setAttribute("aria-label", isMusicPlaying ? "暂停" : "播放");
 
     const playIcon = musicPlayBtn?.querySelector("i");
     if (playIcon) {
@@ -1235,7 +1233,6 @@ function setupMusicPlayer() {
     applyMusicVolume();
     updateMusicUI();
 
-    musicToggle.addEventListener("click", toggleMusic);
     musicPlayBtn.addEventListener("click", toggleMusic);
     musicPrev.addEventListener("click", () => switchMusicTrack(-1));
     musicNext.addEventListener("click", () => switchMusicTrack(1));

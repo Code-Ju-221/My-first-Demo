@@ -77,37 +77,34 @@
 
                 <div class="topbar-actions">
                     <div class="music-widget" id="musicWidget">
-                        <button class="music-pill" id="musicToggle" type="button" aria-pressed="false" aria-label="开启背景轻音乐" title="点击播放/暂停轻音乐">
-                            <span class="music-disc" aria-hidden="true">
-                                <span class="music-disc-core"></span>
-                            </span>
-                            <span class="music-pill-info">
-                                <strong id="musicTrackLabel">微光 · 钢琴</strong>
-                                <small id="musicStateLabel">轻音乐 · 已静音</small>
-                            </span>
+                        <button class="icon-button music-trigger" id="musicPanelTrigger" type="button" aria-expanded="false" aria-controls="musicPopover" aria-label="背景音乐" title="背景音乐">
+                            <i class="fa-solid fa-music"></i>
                             <span class="music-eq" aria-hidden="true"><i></i><i></i><i></i></span>
-                        </button>
-                        <button class="music-panel-trigger" id="musicPanelTrigger" type="button" aria-expanded="false" aria-controls="musicPopover" aria-label="展开音乐控制面板" title="音量与切歌">
-                            <i class="fa-solid fa-sliders"></i>
                         </button>
 
                         <div class="music-popover" id="musicPopover" hidden>
                             <div class="music-popover-head">
-                                <div class="music-popover-disc" aria-hidden="true">
-                                    <span></span>
+                                <span class="music-kicker">BACKGROUND MUSIC</span>
+                                <span class="music-state" id="musicStateLabel">未播放</span>
+                            </div>
+
+                            <div class="music-now">
+                                <span class="music-knob" aria-hidden="true"></span>
+                                <div class="music-now-meta">
+                                    <strong id="musicPopoverTitle">微光</strong>
+                                    <small id="musicPopoverSub">极简氛围钢琴</small>
                                 </div>
-                                <div class="music-popover-meta">
-                                    <span class="music-kicker">AMBIENT AUDIO</span>
-                                    <strong id="musicPopoverTitle">微光 · 极简钢琴</strong>
-                                    <small id="musicPopoverSub">纯享氛围 · 默认静音</small>
-                                </div>
+                            </div>
+
+                            <div class="music-spectrum" aria-hidden="true">
+                                <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
                             </div>
 
                             <div class="music-controls">
                                 <button class="music-ctrl-btn" id="musicPrev" type="button" aria-label="上一首" title="上一首">
                                     <i class="fa-solid fa-backward-step"></i>
                                 </button>
-                                <button class="music-ctrl-btn is-primary" id="musicPlayBtn" type="button" aria-label="播放或暂停">
+                                <button class="music-ctrl-btn is-primary" id="musicPlayBtn" type="button" aria-label="播放">
                                     <i class="fa-solid fa-play"></i>
                                 </button>
                                 <button class="music-ctrl-btn" id="musicNext" type="button" aria-label="下一首" title="下一首">
@@ -121,7 +118,7 @@
                                 <span id="musicVolumeValue">35%</span>
                             </label>
 
-                            <p class="music-hint" id="musicHint">播放项目演示视频时会自动静音避让</p>
+                            <p class="music-hint" id="musicHint">默认静音，播放演示视频时自动暂停</p>
                         </div>
                     </div>
 
@@ -146,16 +143,31 @@
                 <section class="portfolio-section hero-section is-active" id="home" data-section-label="个人概览" tabindex="-1">
                     <div class="hero-panel panel">
                         <div class="hero-banner" id="heroBanner" aria-hidden="true">
-                            <span class="hero-banner-grid"></span>
-                            <span class="hero-banner-arc arc-outer"></span>
-                            <span class="hero-banner-arc arc-inner"></span>
-                            <span class="hero-banner-glow"></span>
-                            <div class="hero-banner-top">
-                                <span class="banner-chip"><i class="banner-chip-dot"></i>NO. 254 · PERSONAL ARCHIVE</span>
-                                <span class="banner-coords">XI'AN · 34°15'N 108°59'E</span>
-                            </div>
-                            <div class="hero-banner-bottom">
-                                <span class="banner-motto">AI × IOT · EMBEDDED &amp; WEB SYSTEMS</span>
+                            <span class="banner-watermark">ORANGE</span>
+                            <svg class="banner-signal" viewBox="0 0 1200 176" preserveAspectRatio="none">
+                                <defs>
+                                    <linearGradient id="bannerPulse" x1="0" x2="1" y1="0" y2="0">
+                                        <stop offset="0" stop-color="#a10f0f" stop-opacity="0"/>
+                                        <stop offset=".22" stop-color="#a10f0f"/>
+                                        <stop offset=".42" stop-color="#c4472f"/>
+                                        <stop offset=".58" stop-color="#9b7626" stop-opacity=".6"/>
+                                        <stop offset=".66" stop-color="#9b7626" stop-opacity="0"/>
+                                    </linearGradient>
+                                    <linearGradient id="bannerBase" x1="0" x2="1" y1="0" y2="0">
+                                        <stop offset="0" stop-color="#a10f0f" stop-opacity="0"/>
+                                        <stop offset=".14" stop-color="#a10f0f" stop-opacity=".22"/>
+                                        <stop offset=".5" stop-color="#a10f0f" stop-opacity=".22"/>
+                                        <stop offset=".66" stop-color="#a10f0f" stop-opacity="0"/>
+                                    </linearGradient>
+                                </defs>
+                                <path class="banner-signal-base" vector-effect="non-scaling-stroke" d="M0 112 H300 L320 112 L332 86 L346 134 L360 64 L374 124 L386 112 H520 L536 112 L548 96 L560 122 L572 112 H1200"/>
+                                <path class="banner-signal-pulse" vector-effect="non-scaling-stroke" pathLength="1000" d="M0 112 H300 L320 112 L332 86 L346 134 L360 64 L374 124 L386 112 H520 L536 112 L548 96 L560 122 L572 112 H1200"/>
+                            </svg>
+                            <span class="banner-node"></span>
+                            <span class="banner-node node-red"></span>
+                            <div class="banner-meta">
+                                <span><i class="banner-meta-dot"></i>PERSONAL ARCHIVE</span>
+                                <span>XAUT · AUTOMATION · 2025 — NOW</span>
                             </div>
                         </div>
 
