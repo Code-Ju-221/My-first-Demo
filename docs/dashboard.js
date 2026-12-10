@@ -42,6 +42,22 @@ const timelineSection = document.getElementById("timeline");
 const timelineBoard = document.getElementById("timelineBoard");
 const timelineTrack = timelineBoard?.querySelector(".timeline-track");
 const timelineEntries = timelineBoard ? Array.from(timelineBoard.querySelectorAll(".timeline-entry")) : [];
+const heroBanner = document.getElementById("heroBanner");
+const musicWidget = document.getElementById("musicWidget");
+const musicToggle = document.getElementById("musicToggle");
+const musicPanelTrigger = document.getElementById("musicPanelTrigger");
+const musicPopover = document.getElementById("musicPopover");
+const musicTrackLabel = document.getElementById("musicTrackLabel");
+const musicStateLabel = document.getElementById("musicStateLabel");
+const musicPopoverTitle = document.getElementById("musicPopoverTitle");
+const musicPopoverSub = document.getElementById("musicPopoverSub");
+const musicPlayBtn = document.getElementById("musicPlayBtn");
+const musicPrev = document.getElementById("musicPrev");
+const musicNext = document.getElementById("musicNext");
+const musicVolume = document.getElementById("musicVolume");
+const musicVolumeValue = document.getElementById("musicVolumeValue");
+const musicVolumeIcon = document.getElementById("musicVolumeIcon");
+const musicHint = document.getElementById("musicHint");
 let timelineObserver = null;
 let timelineFrame = null;
 
@@ -579,6 +595,9 @@ function renderProjectDemo(demo) {
         video.controls = true;
         video.preload = "metadata";
         video.playsInline = true;
+        video.addEventListener("play", pauseMusicForVideo);
+        video.addEventListener("pause", resumeMusicAfterVideo);
+        video.addEventListener("ended", resumeMusicAfterVideo);
         projectDemo.append(video);
         return;
     }
@@ -655,6 +674,10 @@ function closeProject() {
     if (projectModal.hidden) {
         return;
     }
+
+    const activeVideo = projectDemo.querySelector("video");
+    activeVideo?.pause();
+    resumeMusicAfterVideo();
 
     projectModal.classList.remove("is-open");
     document.body.classList.remove("modal-open");
@@ -761,8 +784,480 @@ document.addEventListener("keydown", (event) => {
 
     if (event.key === "Escape" && !projectModal.hidden) {
         closeProject();
+        return;
+    }
+
+    if (event.key === "Escape" && musicPopover && !musicPopover.hidden) {
+        setMusicPopoverOpen(false);
     }
 });
+
+/* ---------- Hero Banner Light ---------- */
+function setupHeroBanner() {
+    if (!heroBanner || reducedMotionQuery.matches) {
+        return;
+    }
+
+    const finePointer = window.matchMedia("(pointer: fine)");
+    if (!finePointer.matches) {
+        return;
+    }
+
+    heroBanner.addEventListener("pointermove", (event) => {
+        const rect = heroBanner.getBoundingClientRect();
+        const x = ((event.clientX - rect.left) / Math.max(rect.width, 1)) * 100;
+        const y = ((event.clientY - rect.top) / Math.max(rect.height, 1)) * 100;
+        heroBanner.style.setProperty("--banner-x", `${x.toFixed(1)}%`);
+        heroBanner.style.setProperty("--banner-y", `${y.toFixed(1)}%`);
+    }, { passive: true });
+
+    heroBanner.addEventListener("pointerleave", () => {
+        heroBanner.style.setProperty("--banner-x", "78%");
+        heroBanner.style.setProperty("--banner-y", "26%");
+    });
+}
+
+/* ---------- Ambient Music Player ---------- */
+// 若后续有自己的 MP3，放进 docs/assets/ 后可在此列表顶部添加：
+// { shortTitle: "我的歌名", title: "完整歌名", subtitle: "本地音频", src: "assets/bgm.mp3" }
+const musicTracks = [
+    {
+        shortTitle: "微光 · 钢琴",
+        title: "微光 · 极简钢琴",
+        subtitle: "极简氛围钢琴 · 纯享",
+        preset: "felt-piano"
+    },
+    {
+        shortTitle: "晚风 · 电钢",
+        title: "晚风 · 轻雾电钢",
+        subtitle: "Lo-Fi 氛围和弦 · 纯享",
+        preset: "rhodes-pad"
+    }
+];
+
+const BGM_VOLUME_KEY = "archive_bgm_volume";
+let activeTrackIndex = 0;
+let isMusicPlaying = false;
+let pausedByVideo = false;
+let musicVolumeLevel = 0.35;
+let audioCtx = null;
+let masterGain = null;
+let dryBus = null;
+let reverbNode = null;
+let delayNode = null;
+let delayFeedback = null;
+let synthTimer = null;
+let synthStep = 0;
+let htmlAudio = null;
+
+function midiToFreq(midi) {
+    return 440 * Math.pow(2, (midi - 69) / 12);
+}
+
+function createHallImpulse(context, duration = 2.6, decay = 2.8) {
+    const length = Math.floor(context.sampleRate * duration);
+    const impulse = context.createBuffer(2, length, context.sampleRate);
+
+    for (let ch = 0; ch < 2; ch += 1) {
+        const channel = impulse.getChannelData(ch);
+        let prev = 0;
+
+        for (let i = 0; i < length; i += 1) {
+            const t = i / length;
+            const env = Math.pow(1 - t, decay);
+            const white = (Math.random() * 2 - 1) * env;
+            prev = prev * 0.68 + white * 0.32;
+            channel[i] = prev * 0.45;
+        }
+    }
+
+    return impulse;
+}
+
+function ensureAudioEngine() {
+    if (audioCtx) {
+        return audioCtx;
+    }
+
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) {
+        return null;
+    }
+
+    audioCtx = new AudioContextClass();
+
+    const warmthFilter = audioCtx.createBiquadFilter();
+    warmthFilter.type = "lowpass";
+    warmthFilter.frequency.value = 2200;
+    warmthFilter.Q.value = 0.55;
+
+    masterGain = audioCtx.createGain();
+    masterGain.gain.value = 0.0001;
+
+    reverbNode = audioCtx.createConvolver();
+    reverbNode.buffer = createHallImpulse(audioCtx);
+
+    dryBus = audioCtx.createGain();
+    dryBus.gain.value = 0.68;
+    dryBus.connect(warmthFilter);
+
+    const reverbGain = audioCtx.createGain();
+    reverbGain.gain.value = 0.42;
+
+    delayNode = audioCtx.createDelay(1.0);
+    delayNode.delayTime.value = 0.42;
+
+    delayFeedback = audioCtx.createGain();
+    delayFeedback.gain.value = 0.24;
+
+    const delayFilter = audioCtx.createBiquadFilter();
+    delayFilter.type = "lowpass";
+    delayFilter.frequency.value = 1100;
+
+    const delayMix = audioCtx.createGain();
+    delayMix.gain.value = 0.22;
+
+    delayNode.connect(delayFilter);
+    delayFilter.connect(delayFeedback);
+    delayFeedback.connect(delayNode);
+    delayFilter.connect(delayMix);
+    delayMix.connect(warmthFilter);
+
+    reverbNode.connect(reverbGain);
+    reverbGain.connect(warmthFilter);
+    warmthFilter.connect(masterGain);
+    masterGain.connect(audioCtx.destination);
+
+    return audioCtx;
+}
+
+function playWarmNote(midi, startTime, duration, velocity, style) {
+    if (!audioCtx || !masterGain) {
+        return;
+    }
+
+    const freq = midiToFreq(midi);
+    const noteGain = audioCtx.createGain();
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = "lowpass";
+
+    const oscMain = audioCtx.createOscillator();
+    const oscOver = audioCtx.createOscillator();
+    const overGain = audioCtx.createGain();
+
+    if (style === "felt-piano") {
+        oscMain.type = "triangle";
+        oscOver.type = "sine";
+        oscMain.frequency.setValueAtTime(freq, startTime);
+        oscOver.frequency.setValueAtTime(freq * 2, startTime);
+        oscOver.detune.setValueAtTime((Math.random() - 0.5) * 5, startTime);
+        overGain.gain.setValueAtTime(0.14, startTime);
+
+        filter.frequency.setValueAtTime(Math.min(1350, freq * 3.4), startTime);
+        filter.frequency.exponentialRampToValueAtTime(Math.max(320, freq * 1.25), startTime + duration * 0.85);
+
+        noteGain.gain.setValueAtTime(0.0001, startTime);
+        noteGain.gain.linearRampToValueAtTime(velocity, startTime + 0.025);
+        noteGain.gain.exponentialRampToValueAtTime(Math.max(0.0001, velocity * 0.32), startTime + duration * 0.45);
+        noteGain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+    } else {
+        oscMain.type = "sine";
+        oscOver.type = "triangle";
+        oscMain.frequency.setValueAtTime(freq, startTime);
+        oscOver.frequency.setValueAtTime(freq * 1.0025, startTime);
+        overGain.gain.setValueAtTime(0.22, startTime);
+
+        filter.frequency.setValueAtTime(920, startTime);
+        filter.frequency.exponentialRampToValueAtTime(380, startTime + duration);
+
+        noteGain.gain.setValueAtTime(0.0001, startTime);
+        noteGain.gain.linearRampToValueAtTime(velocity * 0.85, startTime + 0.65);
+        noteGain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+    }
+
+    oscMain.connect(filter);
+    oscOver.connect(overGain);
+    overGain.connect(filter);
+    filter.connect(noteGain);
+
+    noteGain.connect(dryBus);
+    noteGain.connect(reverbNode);
+    if (style === "rhodes-pad") {
+        noteGain.connect(delayNode);
+    }
+
+    oscMain.start(startTime);
+    oscOver.start(startTime);
+    oscMain.stop(startTime + duration + 0.12);
+    oscOver.stop(startTime + duration + 0.12);
+}
+
+const PIANO_PROGRESSION = [
+    { chord: [53, 60, 64, 67], melody: [72, 76, 74] }, // Fmaj9
+    { chord: [52, 59, 64, 67], melody: [71, 74, 72] }, // Em7
+    { chord: [50, 57, 60, 64], melody: [69, 72, 76] }, // Dm9
+    { chord: [48, 55, 59, 62], melody: [71, 67, 72] }, // Cmaj9
+    { chord: [45, 52, 57, 60], melody: [76, 74, 72] }, // Am7
+    { chord: [55, 62, 64, 69], melody: [71, 69, 67] }  // G6/9
+];
+
+const RHODES_PROGRESSION = [
+    { chord: [45, 55, 59, 64], accent: [72, 76] }, // Am9
+    { chord: [41, 53, 57, 64], accent: [69, 72] }, // Fmaj7
+    { chord: [48, 55, 59, 62], accent: [71, 74] }, // Cmaj9
+    { chord: [43, 55, 59, 64], accent: [71, 67] }  // G6
+];
+
+function scheduleSynthBar(preset) {
+    if (!isMusicPlaying || !audioCtx) {
+        return;
+    }
+
+    const now = audioCtx.currentTime + 0.06;
+
+    if (preset === "felt-piano") {
+        const bar = PIANO_PROGRESSION[synthStep % PIANO_PROGRESSION.length];
+        synthStep += 1;
+
+        bar.chord.forEach((note, idx) => {
+            const offset = idx * 0.085 + Math.random() * 0.025;
+            const vel = (idx === 0 ? 0.15 : 0.1) * (0.9 + Math.random() * 0.18);
+            playWarmNote(note, now + offset, 4.4, vel, "felt-piano");
+        });
+
+        bar.melody.forEach((note, idx) => {
+            if (idx === 1 && Math.random() < 0.25) {
+                return;
+            }
+            const beatOffset = 1.05 + idx * 1.15 + Math.random() * 0.05;
+            playWarmNote(note, now + beatOffset, 3.2, 0.085, "felt-piano");
+        });
+
+        synthTimer = window.setTimeout(() => scheduleSynthBar(preset), 4500);
+    } else {
+        const bar = RHODES_PROGRESSION[synthStep % RHODES_PROGRESSION.length];
+        synthStep += 1;
+
+        bar.chord.forEach((note, idx) => {
+            playWarmNote(note, now + idx * 0.12, 5.4, idx === 0 ? 0.14 : 0.095, "rhodes-pad");
+        });
+
+        bar.accent.forEach((note, idx) => {
+            playWarmNote(note, now + 1.45 + idx * 1.65, 3.5, 0.075, "felt-piano");
+        });
+
+        synthTimer = window.setTimeout(() => scheduleSynthBar(preset), 5200);
+    }
+}
+
+function stopPlaybackSources() {
+    window.clearTimeout(synthTimer);
+    synthTimer = null;
+
+    if (audioCtx && masterGain) {
+        const now = audioCtx.currentTime;
+        masterGain.gain.cancelScheduledValues(now);
+        masterGain.gain.setTargetAtTime(0.0001, now, 0.12);
+    }
+
+    if (htmlAudio) {
+        htmlAudio.pause();
+    }
+}
+
+function applyMusicVolume() {
+    const pct = Math.round(musicVolumeLevel * 100);
+
+    if (musicVolume) {
+        musicVolume.value = String(pct);
+        musicVolume.style.setProperty("--vol-pct", `${pct}%`);
+    }
+
+    if (musicVolumeValue) {
+        musicVolumeValue.textContent = `${pct}%`;
+    }
+
+    if (musicVolumeIcon) {
+        musicVolumeIcon.className = pct === 0
+            ? "fa-solid fa-volume-xmark"
+            : pct < 50
+                ? "fa-solid fa-volume-low"
+                : "fa-solid fa-volume-high";
+    }
+
+    if (audioCtx && masterGain && isMusicPlaying) {
+        const now = audioCtx.currentTime;
+        masterGain.gain.cancelScheduledValues(now);
+        masterGain.gain.setTargetAtTime(Math.max(0.0001, musicVolumeLevel * 0.72), now, 0.08);
+    }
+
+    if (htmlAudio) {
+        htmlAudio.volume = musicVolumeLevel;
+    }
+}
+
+function updateMusicUI() {
+    if (!musicWidget) {
+        return;
+    }
+
+    const track = musicTracks[activeTrackIndex];
+    musicWidget.classList.toggle("is-playing", isMusicPlaying);
+    musicToggle.setAttribute("aria-pressed", String(isMusicPlaying));
+    musicToggle.setAttribute("aria-label", isMusicPlaying ? "暂停背景轻音乐" : "开启背景轻音乐");
+    musicTrackLabel.textContent = track.shortTitle;
+    musicPopoverTitle.textContent = track.title;
+    musicPopoverSub.textContent = isMusicPlaying ? `${track.subtitle} · 播放中` : track.subtitle;
+
+    if (pausedByVideo) {
+        musicStateLabel.textContent = "视频播放 · 已避让";
+        musicHint.textContent = "演示视频播放中，已自动暂停背景音";
+        musicHint.classList.add("is-video-paused");
+    } else if (isMusicPlaying) {
+        musicStateLabel.textContent = "正在轻声播放";
+        musicHint.textContent = "播放项目演示视频时会自动静音避让";
+        musicHint.classList.remove("is-video-paused");
+    } else {
+        musicStateLabel.textContent = "轻音乐 · 已静音";
+        musicHint.textContent = "默认静音，点击唱片按钮可随时开启";
+        musicHint.classList.remove("is-video-paused");
+    }
+
+    const playIcon = musicPlayBtn?.querySelector("i");
+    if (playIcon) {
+        playIcon.className = isMusicPlaying ? "fa-solid fa-pause" : "fa-solid fa-play";
+    }
+}
+
+async function startMusic() {
+    const track = musicTracks[activeTrackIndex];
+    stopPlaybackSources();
+
+    if (track.src) {
+        if (!htmlAudio) {
+            htmlAudio = new Audio();
+            htmlAudio.loop = true;
+        }
+        if (!htmlAudio.src.endsWith(track.src)) {
+            htmlAudio.src = track.src;
+        }
+        htmlAudio.volume = musicVolumeLevel;
+
+        try {
+            await htmlAudio.play();
+            isMusicPlaying = true;
+        } catch (error) {
+            console.error(error);
+            isMusicPlaying = false;
+        }
+        updateMusicUI();
+        return;
+    }
+
+    const ctx = ensureAudioEngine();
+    if (!ctx) {
+        return;
+    }
+
+    if (ctx.state === "suspended") {
+        await ctx.resume();
+    }
+
+    isMusicPlaying = true;
+    const now = ctx.currentTime;
+    masterGain.gain.cancelScheduledValues(now);
+    masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
+    masterGain.gain.linearRampToValueAtTime(Math.max(0.0001, musicVolumeLevel * 0.72), now + 0.55);
+
+    scheduleSynthBar(track.preset);
+    updateMusicUI();
+}
+
+function pauseMusic(fromVideo = false) {
+    if (!isMusicPlaying) {
+        return;
+    }
+
+    isMusicPlaying = false;
+    pausedByVideo = fromVideo;
+    stopPlaybackSources();
+    updateMusicUI();
+}
+
+function toggleMusic() {
+    pausedByVideo = false;
+    if (isMusicPlaying) {
+        pauseMusic(false);
+    } else {
+        startMusic();
+    }
+}
+
+function switchMusicTrack(step) {
+    pausedByVideo = false;
+    activeTrackIndex = (activeTrackIndex + step + musicTracks.length) % musicTracks.length;
+    synthStep = 0;
+    startMusic();
+}
+
+function pauseMusicForVideo() {
+    if (isMusicPlaying) {
+        pauseMusic(true);
+    }
+}
+
+function resumeMusicAfterVideo() {
+    if (pausedByVideo) {
+        pausedByVideo = false;
+        startMusic();
+    }
+}
+
+function setMusicPopoverOpen(open) {
+    if (!musicPopover || !musicPanelTrigger) {
+        return;
+    }
+
+    musicPopover.hidden = !open;
+    musicPanelTrigger.setAttribute("aria-expanded", String(open));
+}
+
+function setupMusicPlayer() {
+    if (!musicWidget) {
+        return;
+    }
+
+    const savedVolume = Number(window.localStorage.getItem(BGM_VOLUME_KEY));
+    if (Number.isFinite(savedVolume) && savedVolume >= 0 && savedVolume <= 100) {
+        musicVolumeLevel = savedVolume / 100;
+    }
+
+    applyMusicVolume();
+    updateMusicUI();
+
+    musicToggle.addEventListener("click", toggleMusic);
+    musicPlayBtn.addEventListener("click", toggleMusic);
+    musicPrev.addEventListener("click", () => switchMusicTrack(-1));
+    musicNext.addEventListener("click", () => switchMusicTrack(1));
+
+    musicPanelTrigger.addEventListener("click", (event) => {
+        event.stopPropagation();
+        setMusicPopoverOpen(musicPopover.hidden);
+    });
+
+    musicVolume.addEventListener("input", () => {
+        const value = Number(musicVolume.value);
+        musicVolumeLevel = Math.min(Math.max(value, 0), 100) / 100;
+        window.localStorage.setItem(BGM_VOLUME_KEY, String(Math.round(musicVolumeLevel * 100)));
+        applyMusicVolume();
+    });
+
+    document.addEventListener("click", (event) => {
+        if (!musicPopover.hidden && !musicWidget.contains(event.target)) {
+            setMusicPopoverOpen(false);
+        }
+    });
+}
 
 async function loadCurrentUser() {
     try {
@@ -830,6 +1325,8 @@ supabase.auth.onAuthStateChange((event) => {
 
 setGreeting();
 setupTimeline();
+setupHeroBanner();
+setupMusicPlayer();
 const requestedSection = window.location.hash.slice(1) || "home";
 const initialSection = document.getElementById(requestedSection)?.classList.contains("portfolio-section")
     ? requestedSection

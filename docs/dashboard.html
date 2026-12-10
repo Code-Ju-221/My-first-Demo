@@ -76,6 +76,55 @@
                 </div>
 
                 <div class="topbar-actions">
+                    <div class="music-widget" id="musicWidget">
+                        <button class="music-pill" id="musicToggle" type="button" aria-pressed="false" aria-label="开启背景轻音乐" title="点击播放/暂停轻音乐">
+                            <span class="music-disc" aria-hidden="true">
+                                <span class="music-disc-core"></span>
+                            </span>
+                            <span class="music-pill-info">
+                                <strong id="musicTrackLabel">微光 · 钢琴</strong>
+                                <small id="musicStateLabel">轻音乐 · 已静音</small>
+                            </span>
+                            <span class="music-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+                        </button>
+                        <button class="music-panel-trigger" id="musicPanelTrigger" type="button" aria-expanded="false" aria-controls="musicPopover" aria-label="展开音乐控制面板" title="音量与切歌">
+                            <i class="fa-solid fa-sliders"></i>
+                        </button>
+
+                        <div class="music-popover" id="musicPopover" hidden>
+                            <div class="music-popover-head">
+                                <div class="music-popover-disc" aria-hidden="true">
+                                    <span></span>
+                                </div>
+                                <div class="music-popover-meta">
+                                    <span class="music-kicker">AMBIENT AUDIO</span>
+                                    <strong id="musicPopoverTitle">微光 · 极简钢琴</strong>
+                                    <small id="musicPopoverSub">纯享氛围 · 默认静音</small>
+                                </div>
+                            </div>
+
+                            <div class="music-controls">
+                                <button class="music-ctrl-btn" id="musicPrev" type="button" aria-label="上一首" title="上一首">
+                                    <i class="fa-solid fa-backward-step"></i>
+                                </button>
+                                <button class="music-ctrl-btn is-primary" id="musicPlayBtn" type="button" aria-label="播放或暂停">
+                                    <i class="fa-solid fa-play"></i>
+                                </button>
+                                <button class="music-ctrl-btn" id="musicNext" type="button" aria-label="下一首" title="下一首">
+                                    <i class="fa-solid fa-forward-step"></i>
+                                </button>
+                            </div>
+
+                            <label class="music-volume" for="musicVolume">
+                                <i class="fa-solid fa-volume-low" id="musicVolumeIcon" aria-hidden="true"></i>
+                                <input id="musicVolume" type="range" min="0" max="100" value="35" aria-label="背景音乐音量">
+                                <span id="musicVolumeValue">35%</span>
+                            </label>
+
+                            <p class="music-hint" id="musicHint">播放项目演示视频时会自动静音避让</p>
+                        </div>
+                    </div>
+
                     <button class="icon-button" id="scrollTopButton" type="button" aria-label="返回个人概览" title="返回个人概览">
                         <i class="fa-solid fa-house"></i>
                     </button>
@@ -96,45 +145,61 @@
             <main class="main-content">
                 <section class="portfolio-section hero-section is-active" id="home" data-section-label="个人概览" tabindex="-1">
                     <div class="hero-panel panel">
-                        <div class="profile-visual">
-                            <span class="profile-orbit orbit-a"></span>
-                            <span class="profile-orbit orbit-b"></span>
-                            <div class="profile-avatar" id="profileInitial">
-                                <img src="assets/profile-transparent.png" alt="鞠泽轩的个人照片">
+                        <div class="hero-banner" id="heroBanner" aria-hidden="true">
+                            <span class="hero-banner-grid"></span>
+                            <span class="hero-banner-arc arc-outer"></span>
+                            <span class="hero-banner-arc arc-inner"></span>
+                            <span class="hero-banner-glow"></span>
+                            <div class="hero-banner-top">
+                                <span class="banner-chip"><i class="banner-chip-dot"></i>NO. 254 · PERSONAL ARCHIVE</span>
+                                <span class="banner-coords">XI'AN · 34°15'N 108°59'E</span>
                             </div>
-                            <span class="profile-status" title="当前在线"></span>
-                        </div>
-
-                        <div class="hero-copy">
-                            <p class="eyebrow"><span id="greeting">你好</span>，欢迎来到我的个人空间</p>
-                            <h1>鞠泽轩的数字档案</h1>
-                            <p class="hero-description">西安理工大学自动化专业大二学生，正在探索 AI 与 IoT 的结合方式，用网页、嵌入式硬件和真实项目记录自己的成长。</p>
-
-                            <div class="hero-actions">
-                                <button class="primary-action" type="button" data-scroll-to="projects">
-                                    <span>查看代表项目</span>
-                                    <i class="fa-solid fa-arrow-right"></i>
-                                </button>
-                                <a class="secondary-action" href="https://github.com/Code-Ju-221" target="_blank" rel="noreferrer">
-                                    <i class="fa-brands fa-github"></i>
-                                    <span>GitHub</span>
-                                </a>
+                            <div class="hero-banner-bottom">
+                                <span class="banner-motto">AI × IOT · EMBEDDED &amp; WEB SYSTEMS</span>
                             </div>
                         </div>
 
-                        <div class="hero-facts" aria-label="个人状态">
-                            <article class="fact-item">
-                                <span>Focus</span>
-                                <strong>AI &amp; IoT</strong>
-                            </article>
-                            <article class="fact-item">
-                                <span>Status</span>
-                                <strong>Learning</strong>
-                            </article>
-                            <article class="fact-item">
-                                <span>Style</span>
-                                <strong>自卓254</strong>
-                            </article>
+                        <div class="hero-body">
+                            <div class="profile-visual">
+                                <span class="profile-orbit orbit-a"></span>
+                                <span class="profile-orbit orbit-b"></span>
+                                <div class="profile-avatar" id="profileInitial">
+                                    <img src="assets/profile-transparent.png" alt="鞠泽轩的个人照片">
+                                </div>
+                                <span class="profile-status" title="当前在线"></span>
+                            </div>
+
+                            <div class="hero-copy">
+                                <p class="eyebrow"><span id="greeting">你好</span>，欢迎来到我的个人空间</p>
+                                <h1>鞠泽轩的数字档案</h1>
+                                <p class="hero-description">西安理工大学自动化专业大二学生，正在探索 AI 与 IoT 的结合方式，用网页、嵌入式硬件和真实项目记录自己的成长。</p>
+
+                                <div class="hero-actions">
+                                    <button class="primary-action" type="button" data-scroll-to="projects">
+                                        <span>查看代表项目</span>
+                                        <i class="fa-solid fa-arrow-right"></i>
+                                    </button>
+                                    <a class="secondary-action" href="https://github.com/Code-Ju-221" target="_blank" rel="noreferrer">
+                                        <i class="fa-brands fa-github"></i>
+                                        <span>GitHub</span>
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div class="hero-facts" aria-label="个人状态">
+                                <article class="fact-item">
+                                    <span>Focus</span>
+                                    <strong>AI &amp; IoT</strong>
+                                </article>
+                                <article class="fact-item">
+                                    <span>Status</span>
+                                    <strong>Learning</strong>
+                                </article>
+                                <article class="fact-item">
+                                    <span>Style</span>
+                                    <strong>自卓254</strong>
+                                </article>
+                            </div>
                         </div>
                     </div>
                 </section>
