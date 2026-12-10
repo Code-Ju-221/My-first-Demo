@@ -816,9 +816,18 @@ function setupHeroBanner() {
 }
 
 /* ---------- Ambient Music Player ---------- */
-// 若后续有自己的 MP3，放进 docs/assets/ 后可在此列表顶部添加：
-// { shortTitle: "我的歌名", title: "完整歌名", subtitle: "本地音频", src: "assets/bgm.mp3" }
+// 默认第 1 首为《未闻花名》(secret base ～君がくれたもの～)：
+// 若将原唱/翻唱 MP3 命名为 anohana.mp3 放入 docs/assets/，会自动优先播放该 MP3；未放置时自动演奏内置原调钢琴八音盒版。
 const musicTracks = [
+    {
+        shortTitle: "未闻花名",
+        title: "未闻花名 · secret base",
+        subtitle: "钢琴八音盒",
+        localSubtitle: "原声 MP3",
+        src: "assets/anohana.mp3",
+        preset: "secret-base",
+        srcStatus: "unknown"
+    },
     {
         shortTitle: "微光",
         title: "微光",
@@ -943,20 +952,21 @@ function playWarmNote(midi, startTime, duration, velocity, style) {
     const oscOver = audioCtx.createOscillator();
     const overGain = audioCtx.createGain();
 
-    if (style === "felt-piano") {
+    if (style === "felt-piano" || style === "music-box-piano") {
+        const isMelody = style === "music-box-piano";
         oscMain.type = "triangle";
         oscOver.type = "sine";
         oscMain.frequency.setValueAtTime(freq, startTime);
         oscOver.frequency.setValueAtTime(freq * 2, startTime);
-        oscOver.detune.setValueAtTime((Math.random() - 0.5) * 5, startTime);
-        overGain.gain.setValueAtTime(0.14, startTime);
+        oscOver.detune.setValueAtTime((Math.random() - 0.5) * 4, startTime);
+        overGain.gain.setValueAtTime(isMelody ? 0.2 : 0.14, startTime);
 
-        filter.frequency.setValueAtTime(Math.min(1350, freq * 3.4), startTime);
-        filter.frequency.exponentialRampToValueAtTime(Math.max(320, freq * 1.25), startTime + duration * 0.85);
+        filter.frequency.setValueAtTime(Math.min(isMelody ? 1850 : 1350, freq * (isMelody ? 3.9 : 3.4)), startTime);
+        filter.frequency.exponentialRampToValueAtTime(Math.max(340, freq * 1.3), startTime + duration * 0.85);
 
         noteGain.gain.setValueAtTime(0.0001, startTime);
-        noteGain.gain.linearRampToValueAtTime(velocity, startTime + 0.025);
-        noteGain.gain.exponentialRampToValueAtTime(Math.max(0.0001, velocity * 0.32), startTime + duration * 0.45);
+        noteGain.gain.linearRampToValueAtTime(velocity, startTime + (isMelody ? 0.014 : 0.025));
+        noteGain.gain.exponentialRampToValueAtTime(Math.max(0.0001, velocity * 0.34), startTime + duration * 0.45);
         noteGain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
     } else {
         oscMain.type = "sine";
@@ -988,6 +998,90 @@ function playWarmNote(midi, startTime, duration, velocity, style) {
     oscOver.start(startTime);
     oscMain.stop(startTime + duration + 0.12);
     oscOver.stop(startTime + duration + 0.12);
+
+    if (style === "music-box-piano") {
+        const bellOsc = audioCtx.createOscillator();
+        const bellGain = audioCtx.createGain();
+        bellOsc.type = "sine";
+        bellOsc.frequency.setValueAtTime(freq * 2, startTime);
+        bellGain.gain.setValueAtTime(0.0001, startTime);
+        bellGain.gain.linearRampToValueAtTime(velocity * 0.24, startTime + 0.012);
+        bellGain.gain.exponentialRampToValueAtTime(0.0001, startTime + Math.min(1.6, duration * 0.9));
+        bellOsc.connect(bellGain);
+        bellGain.connect(reverbNode);
+        bellGain.connect(delayNode);
+        bellOsc.start(startTime);
+        bellOsc.stop(startTime + Math.min(1.7, duration));
+    }
+}
+
+// 《未闻花名》ED《secret base ～君がくれたもの～》原调 F# 大调副歌编曲（每小节 8 个十六分音符步进）
+const SECRET_BASE_STEP = 60 / 70 / 4; // ~0.214s (70 BPM 16th-note ballad)
+const SECRET_BASE_BARS = [
+    // 前奏引入 (Bars 0-1)
+    { chord: [47, 54, 58, 63], notes: [[0, 70, 3], [3, 68, 2], [5, 66, 3]] },
+    { chord: [49, 54, 56, 61], notes: [[0, 68, 5]] },
+    // 君と夏の お- (Bar 2: BMaj7)
+    { chord: [47, 54, 58, 63], notes: [[0, 70, 1], [1, 70, 1], [2, 70, 1], [3, 70, 1], [4, 70, 1], [5, 70, 2], [7, 68, 1]] },
+    // -わり 将来の (Bar 3: C#7)
+    { chord: [49, 56, 59, 65], notes: [[0, 68, 1], [1, 68, 4], [5, 68, 1], [6, 66, 1], [7, 66, 1]] },
+    // の 夢~ (Bar 4: A#m7)
+    { chord: [46, 53, 56, 61], notes: [[0, 66, 2], [2, 66, 2], [4, 66, 2], [6, 61, 5]] },
+    // 大きな 希- (Bar 5: D#m7)
+    { chord: [51, 54, 58, 61], notes: [[4, 61, 1], [5, 66, 1], [6, 68, 1], [7, 70, 1]] },
+    // -望 忘れな- (Bar 6: BMaj7)
+    { chord: [47, 54, 58, 63], notes: [[0, 70, 4], [4, 70, 1], [5, 70, 1], [6, 70, 1], [7, 73, 1]] },
+    // -い 10年後の (Bar 7: C#7)
+    { chord: [49, 56, 59, 65], notes: [[0, 70, 4], [4, 70, 1], [5, 70, 1], [6, 70, 1], [7, 68, 1]] },
+    // 8月 また (Bar 8: A#m7)
+    { chord: [46, 53, 56, 61], notes: [[0, 66, 1], [1, 68, 1], [2, 70, 2], [4, 70, 2], [6, 68, 1], [7, 70, 1]] },
+    // 出会えるのを (Bar 9: D#m7)
+    { chord: [51, 54, 58, 61], notes: [[0, 68, 1], [1, 66, 2], [3, 66, 1], [4, 68, 1], [5, 70, 2], [7, 68, 1]] },
+    // 信じて~ (Bar 10: BMaj7)
+    { chord: [47, 54, 58, 63], notes: [[0, 66, 2], [2, 68, 1], [3, 70, 2], [5, 68, 1], [6, 66, 5]] },
+    // 最高の 思- (Bar 11: C#7sus4)
+    { chord: [49, 54, 56, 61], notes: [[3, 61, 1], [4, 66, 1], [5, 68, 2], [7, 70, 1]] },
+    // -い出を… (Bar 12: F#add9)
+    { chord: [42, 49, 54, 58], notes: [[0, 68, 1], [1, 66, 2], [3, 63, 2], [5, 66, 7]] },
+    // 尾奏琶音回旋 (Bar 13: F#add9 -> loop to Bar 2)
+    { chord: [42, 49, 56, 58], notes: [[2, 70, 2], [4, 73, 2], [6, 78, 4]] }
+];
+
+let secretBaseBarIndex = 0;
+let secretBaseNextBarTime = 0;
+
+function scheduleSecretBaseLoop() {
+    if (!isMusicPlaying || !audioCtx || musicTracks[activeTrackIndex]?.preset !== "secret-base") {
+        return;
+    }
+
+    while (secretBaseNextBarTime < audioCtx.currentTime + 0.35) {
+        const bar = SECRET_BASE_BARS[secretBaseBarIndex];
+        const barStart = secretBaseNextBarTime;
+        const barDur = 8 * SECRET_BASE_STEP;
+
+        // 左手分解和弦伴奏
+        bar.chord.forEach((midi, idx) => {
+            const t = barStart + idx * SECRET_BASE_STEP * 1.5;
+            const vel = idx === 0 ? 0.13 : 0.085;
+            playWarmNote(midi, t, barDur * 1.15, vel, "felt-piano");
+        });
+
+        // 右手主旋律（钢琴 + 八音盒泛音）
+        bar.notes.forEach(([step, midi, len]) => {
+            const t = barStart + step * SECRET_BASE_STEP;
+            const dur = Math.max(0.48, len * SECRET_BASE_STEP * 1.28);
+            playWarmNote(midi, t, dur, 0.185, "music-box-piano");
+        });
+
+        secretBaseNextBarTime += barDur;
+        secretBaseBarIndex += 1;
+        if (secretBaseBarIndex >= SECRET_BASE_BARS.length) {
+            secretBaseBarIndex = 2; // 循环副歌主体
+        }
+    }
+
+    synthTimer = window.setTimeout(scheduleSecretBaseLoop, 120);
 }
 
 const PIANO_PROGRESSION = [
@@ -1008,6 +1102,13 @@ const RHODES_PROGRESSION = [
 
 function scheduleSynthBar(preset) {
     if (!isMusicPlaying || !audioCtx) {
+        return;
+    }
+
+    if (preset === "secret-base") {
+        secretBaseBarIndex = 0;
+        secretBaseNextBarTime = audioCtx.currentTime + 0.08;
+        scheduleSecretBaseLoop();
         return;
     }
 
@@ -1100,10 +1201,11 @@ function updateMusicUI() {
     }
 
     const track = musicTracks[activeTrackIndex];
+    const displaySub = track.srcStatus === "available" && track.localSubtitle ? track.localSubtitle : track.subtitle;
     musicWidget.classList.toggle("is-playing", isMusicPlaying);
     musicPanelTrigger.title = isMusicPlaying ? `正在播放：${track.title}` : "背景音乐";
     musicPopoverTitle.textContent = track.title;
-    musicPopoverSub.textContent = `${track.subtitle} · ${activeTrackIndex + 1} / ${musicTracks.length}`;
+    musicPopoverSub.textContent = `${displaySub} · ${activeTrackIndex + 1} / ${musicTracks.length}`;
 
     if (pausedByVideo) {
         musicStateLabel.textContent = "已避让";
@@ -1127,11 +1229,40 @@ function updateMusicUI() {
     }
 }
 
+async function checkLocalAudioExists(src) {
+    if (window.location.protocol === "file:") {
+        return new Promise((resolve) => {
+            const probe = new Audio();
+            const cleanup = (result) => {
+                probe.onloadedmetadata = null;
+                probe.onerror = null;
+                resolve(result);
+            };
+            probe.preload = "metadata";
+            probe.onloadedmetadata = () => cleanup(true);
+            probe.onerror = () => cleanup(false);
+            probe.src = src;
+        });
+    }
+
+    try {
+        const res = await window.fetch(src, { method: "HEAD" });
+        return res.ok;
+    } catch {
+        return false;
+    }
+}
+
 async function startMusic() {
     const track = musicTracks[activeTrackIndex];
     stopPlaybackSources();
 
-    if (track.src) {
+    if (track.src && track.srcStatus === "unknown") {
+        const exists = await checkLocalAudioExists(track.src);
+        track.srcStatus = exists ? "available" : "fallback";
+    }
+
+    if (track.src && (track.srcStatus === "available" || !track.preset)) {
         if (!htmlAudio) {
             htmlAudio = new Audio();
             htmlAudio.loop = true;
@@ -1144,12 +1275,18 @@ async function startMusic() {
         try {
             await htmlAudio.play();
             isMusicPlaying = true;
+            updateMusicUI();
+            return;
         } catch (error) {
-            console.error(error);
-            isMusicPlaying = false;
+            console.warn("本地音频无法播放，自动切换内置编曲：", error);
+            if (track.preset) {
+                track.srcStatus = "fallback";
+            } else {
+                isMusicPlaying = false;
+                updateMusicUI();
+                return;
+            }
         }
-        updateMusicUI();
-        return;
     }
 
     const ctx = ensureAudioEngine();
