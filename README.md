@@ -7,6 +7,14 @@
 
 ---
 
+## 界面预览
+
+| 正面 · 登录态（Login） | 背面 · 3D 翻转注册态（Sign Up） |
+| :---: | :---: |
+| ![登录页正面](docs/assets/preview/login-front.png) | ![注册翻转背面](docs/assets/preview/signup-flip.png) |
+
+---
+
 ## 核心特性
 
 ### 1. 云端身份认证与翻转登录页
@@ -53,7 +61,7 @@ My-first-Demo/
 │   ├── dashboard.html                   # 个人数字档案主页面
 │   ├── dashboard.css                    # 主页布局、时间线、摄影画廊与音乐浮层样式
 │   ├── dashboard.js                     # 登录态校验、栏目切换、项目弹窗、灯箱与音乐控制
-│   └── assets/                          # 个人头像、硬件实拍演示视频与摄影原图
+│   └── assets/                          # 个人头像、硬件实拍演示视频、摄影原图与 README 预览图
 ├── supabase/
 │   └── functions/register-username/     # 早期纯用户名注册方案的 Supabase Edge Function 归档
 └── backups/                             # 摄影专栏排版迭代的历史备份版本
